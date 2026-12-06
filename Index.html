@@ -950,14 +950,22 @@
           "Compras": 0.0
         },
         metas: [
-          { id: "m_emergencia", nome: "Reserva de emergência", tipo: "Reserva", objetivo: 2000.0, guardado: 0.0 },
-          { id: "m_carro", nome: "Carro", tipo: "Aquisição", objetivo: 35000.0, guardado: 0.0 },
-          { id: "m_viagem", nome: "Viagem", tipo: "Viagem", objetivo: 5000.0, guardado: 0.0 },
-          { id: "m_investimentos", nome: "Investimentos", tipo: "Investimento", objetivo: 10000.0, guardado: 0.0 }
+          { id: "m_emergencia", nome: "Reserva de emergência", tipo: "Reserva", objetivo: 2000.0, guardado: 0.0, bloqueada: true },
+          { id: "m_carro", nome: "Carro", tipo: "Aquisição", objetivo: 35000.0, guardado: 0.0, bloqueada: false },
+          { id: "m_viagem", nome: "Viagem", tipo: "Viagem", objetivo: 5000.0, guardado: 0.0, bloqueada: false },
+          { id: "m_investimentos", nome: "Investimentos", tipo: "Investimento", objetivo: 10000.0, guardado: 0.0, bloqueada: true }
         ],
         lancamentos: [],
         geradoEm: "06/12/2026"
       };
+
+      function ehMetaFixa(meta) {
+        if (!meta) return true;
+        if (meta.bloqueada === true) return true;
+        if (meta.id === "m_emergencia" || meta.id === "m_investimentos") return true;
+        const nomeLimpo = String(meta.nome || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        return nomeLimpo === "reserva de emergencia" || nomeLimpo === "investimentos" || nomeLimpo === "investimento";
+      }
 
       function clonarBase() {
         const copia = JSON.parse(JSON.stringify(DADOS_BASE));
@@ -991,13 +999,18 @@
                   conta: x.conta || "",
                   obs: x.obs || ""
                 })),
-                metas: parsed.metas.map((m, i) => ({
-                  id: m.id || ("meta_" + i),
-                  nome: m.nome || "Meta",
-                  tipo: m.tipo || "",
-                  objetivo: Number(m.objetivo) || 0,
-                  guardado: Number(m.guardado) || 0
-                }))
+                metas: parsed.metas.map((m, i) => {
+                  const metaObj = {
+                    id: m.id || ("meta_" + i),
+                    nome: m.nome || "Meta",
+                    tipo: m.tipo || "",
+                    objetivo: Number(m.objetivo) || 0,
+                    guardado: Number(m.guardado) || 0,
+                    bloqueada: Boolean(m.bloqueada)
+                  };
+                  if (ehMetaFixa(metaObj)) metaObj.bloqueada = true;
+                  return metaObj;
+                })
               };
             }
           }
@@ -1204,12 +1217,14 @@
         $("metas").innerHTML = DATA.metas.length
           ? DATA.metas.map(m => {
               const p = m.objetivo ? Math.min((m.guardado / m.objetivo) * 100, 100) : 0;
+              const podeRenomear = !ehMetaFixa(m);
               return `
                 <div class="bar-item">
                   <div class="bar-top">
                     <span>${esc(m.nome)}</span>
                     <div class="meta-acoes">
                       <strong>${brl.format(m.guardado)} <span class="sub-nota">/ ${brl.format(m.objetivo)} · ${p.toFixed(0)}%</span></strong>
+                      ${podeRenomear ? `<button type="button" class="btn btn-ghost btn-sm" data-rename-meta="${esc(m.id)}">Renomear</button>` : ""}
                       <button type="button" class="btn btn-ghost btn-sm" data-add-meta="${esc(m.id)}">+ Guardar</button>
                       <button type="button" class="btn btn-ghost btn-sm" data-edit-meta="${esc(m.id)}">Editar</button>
                     </div>
@@ -1344,6 +1359,20 @@
 
       /* ---------- Atualizar Metas ---------- */
       $("metas").addEventListener("click", (ev) => {
+        const btnRename = ev.target.closest("[data-rename-meta]");
+        if (btnRename) {
+          const meta = DATA.metas.find(m => m.id === btnRename.dataset.renameMeta);
+          if (!meta || ehMetaFixa(meta)) return;
+          const novoNome = prompt(`Novo nome para a reserva/meta "${meta.nome}":`, meta.nome);
+          if (novoNome === null) return;
+          const nomeTratado = novoNome.trim();
+          if (!nomeTratado) return;
+          meta.nome = nomeTratado;
+          salvarEstado();
+          render();
+          return;
+        }
+
         const btnAdd = ev.target.closest("[data-add-meta]");
         if (btnAdd) {
           const meta = DATA.metas.find(m => m.id === btnAdd.dataset.addMeta);
