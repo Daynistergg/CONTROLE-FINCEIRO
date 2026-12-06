@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Organização Financeira Pessoal | 2027</title>
-  <meta name="description" content="Painel interativo de controle financeiro pessoal 2027 com banco de dados na nuvem Google Firestore." />
+  <title>Organização Financeira Pessoal | Multi-Ano</title>
+  <meta name="description" content="Painel interativo de controle financeiro pessoal multi-ano com banco de dados na nuvem Google Firestore." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -78,7 +78,6 @@
 
     .container { max-width: 1320px; margin: 0 auto; }
 
-    /* Tela de Login */
     .login-wrap {
       min-height: calc(100vh - 100px);
       display: flex;
@@ -162,9 +161,9 @@
 
     .acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    select.select-mes {
+    select.select-periodo {
       width: auto;
-      min-width: 155px;
+      min-width: 118px;
       font-weight: 600;
       padding: 9px 12px;
       border-radius: 9px;
@@ -241,8 +240,8 @@
 
     .sub-nota { font-size: 0.76rem; font-weight: 500; color: var(--subtexto); }
 
-    .form-lancamento { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; align-items: end; }
-    @media (max-width: 1080px) { .form-lancamento { grid-template-columns: repeat(3, 1fr); } }
+    .form-lancamento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; align-items: end; }
+    @media (max-width: 1180px) { .form-lancamento { grid-template-columns: repeat(3, 1fr); } }
     @media (max-width: 640px) { .form-lancamento { grid-template-columns: 1fr; } }
 
     .form-acoes { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
@@ -292,7 +291,7 @@
     input:focus, select:focus { outline: none; border-color: var(--primaria); box-shadow: 0 0 0 3px var(--primaria-suave); }
 
     .table-scroll { overflow-x: auto; border: 1px solid var(--borda); border-radius: 10px; }
-    table.fin { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 920px; }
+    table.fin { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 960px; }
     table.fin th {
       text-align: left;
       font-size: 0.72rem;
@@ -346,9 +345,9 @@
   <!-- TELA DE LOGIN -->
   <div class="login-wrap" id="telaLogin">
     <div class="login-card">
-      <span class="badge-ano">Acesso Individual · 2027</span>
+      <span class="badge-ano">Acesso Individual · Multi-Ano</span>
       <h1>Organização Financeira Pessoal</h1>
-      <p>Entre com seu e-mail e senha para acessar suas informações privadas na nuvem.</p>
+      <p>Entre com seu e-mail e senha para acessar suas informações privadas em 2026, 2027, 2028 e próximos anos.</p>
       <div class="login-erro" id="loginErro" hidden></div>
       <form id="formLogin">
         <div class="login-fields">
@@ -370,8 +369,8 @@
   <div class="container" id="appMain" hidden>
     <header>
       <div>
-        <span class="badge-ano" id="badgePeriodo">Controle Financeiro · 2027</span>
-        <h1 id="titulo">Organização Financeira Pessoal | 2027</h1>
+        <span class="badge-ano" id="badgePeriodo">Controle Financeiro · 2026</span>
+        <h1 id="titulo">Organização Financeira Pessoal</h1>
         <p id="subtitulo">Conta conectada · Sincronizando com Google Firestore</p>
       </div>
 
@@ -386,11 +385,12 @@
         </div>
 
         <div class="acoes">
-          <select id="mes" class="select-mes" aria-label="Mês de referência"></select>
+          <select id="anoFiltro" class="select-periodo" aria-label="Ano de referência"></select>
+          <button type="button" class="btn btn-ghost" id="btnNovoAno" title="Adicionar novo ano (ex.: 2029)">+ Ano</button>
+          <select id="mes" class="select-periodo" aria-label="Mês de referência"></select>
           <button type="button" class="btn btn-ghost" id="btnTema">Modo Escuro</button>
           <button type="button" class="btn btn-ghost" id="btnBackup">Backup JSON</button>
           <button type="button" class="btn btn-ghost" id="btnExportar">Exportar CSV</button>
-          <button type="button" class="btn btn-ghost" id="btnResetBase" title="Restaurar dados iniciais de 2027">Restaurar Base</button>
           <button type="button" class="btn btn-primario" onclick="window.print()">Imprimir / PDF</button>
           <button type="button" class="btn btn-ghost" id="btnSair">Sair</button>
         </div>
@@ -407,12 +407,16 @@
 
       <form class="form-lancamento" id="formLancamento">
         <div class="field">
+          <label for="inpAno">Ano</label>
+          <select id="inpAno"></select>
+        </div>
+        <div class="field">
           <label for="inpMes">Mês</label>
           <select id="inpMes"></select>
         </div>
         <div class="field">
           <label for="inpData">Data</label>
-          <input type="text" id="inpData" placeholder="Ex.: 15/01/2027" />
+          <input type="text" id="inpData" placeholder="Ex.: 06/12/2026" />
         </div>
         <div class="field">
           <label for="inpTipo">Tipo</label>
@@ -495,7 +499,7 @@
 
     <section class="card">
       <h2>
-        <span>Evolução Mensal no Ano · 2027</span>
+        <span id="tituloEvolucao">Evolução Mensal</span>
         <span class="sub-nota">
           <strong class="val-rec">■</strong> Receitas &nbsp;·&nbsp;
           <strong class="val-des">■</strong> Despesas
@@ -546,6 +550,7 @@
           <thead>
             <tr>
               <th style="width: 105px;">Data</th>
+              <th style="width: 76px;">Ano</th>
               <th style="width: 105px;">Tipo</th>
               <th>Categoria</th>
               <th>Descrição</th>
@@ -564,7 +569,7 @@
     </section>
 
     <p class="nota-rodape">
-      Dados sincronizados na nuvem Google Firestore · Última atualização: <b id="rodape"></b>.
+      Histórico multi-ano sincronizado na nuvem Google Firestore · Última atualização: <b id="rodape"></b>.
     </p>
   </div>
 
@@ -600,14 +605,15 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const ANO_REF = 2027;
-    const LOCAL_BACKUP_KEY = "organizacao_financeira_pessoal_2027_v1";
+    const LOCAL_BACKUP_KEY = "organizacao_financeira_pessoal_multiano_v1";
+    const LEGACY_KEYS = ["organizacao_financeira_pessoal_2027_v1", "organizacao_financeira_pessoal_2026_v1"];
 
     const DADOS_BASE = {
-      ano: ANO_REF,
-      titulo: `Organização Financeira Pessoal | ${ANO_REF}`,
+      titulo: "Organização Financeira Pessoal",
       meses: ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"],
-      mesPadrao: 0,
+      anos: [2026, 2027, 2028],
+      anoPadrao: 2026,
+      mesPadrao: 11, // Dezembro
       orcamento: {
         "Moradia": 0.0, "Luz": 0.0, "Água": 0.0, "Gás": 0.0, "Internet": 0.0,
         "Alimentação": 0.0, "Transporte": 0.0, "Saúde": 0.0, "Educação": 0.0,
@@ -620,7 +626,7 @@
         { id: "m_investimentos", nome: "Investimentos", tipo: "Investimento", objetivo: 10000.0, guardado: 0.0, bloqueada: true }
       ],
       lancamentos: [],
-      geradoEm: `01/01/${ANO_REF}`
+      geradoEm: "06/12/2026"
     };
 
     function ehMetaFixa(meta) {
@@ -632,38 +638,57 @@
     }
 
     function clonarBase() {
-      const copia = JSON.parse(JSON.stringify(DADOS_BASE));
-      copia.lancamentos = copia.lancamentos.map((item, idx) => ({
-        id: item.id || ("lanc_" + idx + "_" + Date.now()),
-        ...item
-      }));
-      return copia;
+      return JSON.parse(JSON.stringify(DADOS_BASE));
+    }
+
+    function extrairAnoLancamento(x, fallbackAno) {
+      if (Number.isFinite(Number(x.ano)) && Number(x.ano) >= 2000 && Number(x.ano) <= 2199) {
+        return Number(x.ano);
+      }
+      const match = String(x.data || "").match(/\b(20\d{2})\b/);
+      if (match) return Number(match[1]);
+      return fallbackAno;
     }
 
     function normalizarDados(raw) {
       const base = clonarBase();
       if (!raw || typeof raw !== "object") return base;
+
+      const lancamentosBrutos = Array.isArray(raw.lancamentos) ? raw.lancamentos : [];
+      const fallbackAno = Number(raw.ano) || base.anoPadrao;
+
+      const lancamentos = lancamentosBrutos.map((x, i) => {
+        const mesNum = Number(x.mes);
+        return {
+          id: x.id || ("lanc_" + i + "_" + Math.random().toString(36).slice(2, 7)),
+          ano: extrairAnoLancamento(x, fallbackAno),
+          mes: Number.isFinite(mesNum) && mesNum >= 0 && mesNum <= 11 ? mesNum : 0,
+          data: x.data || "",
+          tipo: x.tipo || "Despesa",
+          categoria: x.categoria || "Sem categoria",
+          descricao: x.descricao || "",
+          forma: x.forma || "Outro",
+          valor: Number(x.valor) || 0,
+          essencial: x.essencial || "",
+          conta: x.conta || "",
+          obs: x.obs || ""
+        };
+      });
+
+      const anosSet = new Set([
+        ...base.anos,
+        ...(Array.isArray(raw.anos) ? raw.anos.map(Number).filter(n => Number.isFinite(n) && n >= 2000 && n <= 2199) : []),
+        ...lancamentos.map(x => x.ano).filter(n => Number.isFinite(n) && n >= 2000 && n <= 2199)
+      ]);
+      const anosOrdenados = [...anosSet].sort((a, b) => a - b);
+
       return {
         ...base,
         ...raw,
-        ano: ANO_REF,
         titulo: DADOS_BASE.titulo,
         meses: DADOS_BASE.meses,
-        lancamentos: Array.isArray(raw.lancamentos)
-          ? raw.lancamentos.map((x, i) => ({
-              id: x.id || ("lanc_" + i + "_" + Math.random().toString(36).slice(2, 7)),
-              mes: Number(x.mes) || 0,
-              data: x.data || "",
-              tipo: x.tipo || "Despesa",
-              categoria: x.categoria || "Sem categoria",
-              descricao: x.descricao || "",
-              forma: x.forma || "Outro",
-              valor: Number(x.valor) || 0,
-              essencial: x.essencial || "",
-              conta: x.conta || "",
-              obs: x.obs || ""
-            }))
-          : [],
+        anos: anosOrdenados,
+        lancamentos,
         metas: Array.isArray(raw.metas)
           ? raw.metas.map((m, i) => {
               const metaObj = {
@@ -698,13 +723,18 @@
       return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
     }
 
+    function sugerirDataParaPeriodo(anoNum, mesIdx) {
+      const diaPadrao = anoNum === 2026 && mesIdx === 11 ? "06" : "01";
+      return `${diaPadrao}/${String(mesIdx + 1).padStart(2, "0")}/${anoNum}`;
+    }
+
     async function salvarNaNuvem() {
       if (!usuarioAtual) return;
       DATA.geradoEm = agoraFormatado();
       $("statusNuvem").textContent = "Salvando...";
       try {
         localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(DATA));
-        await setDoc(doc(db, "financas_2027", usuarioAtual.uid), {
+        await setDoc(doc(db, "financas_multiano", usuarioAtual.uid), {
           ...DATA,
           email: usuarioAtual.email || "",
           atualizadoEm: new Date().toISOString()
@@ -749,12 +779,33 @@
       });
     });
 
-    /* ---------- Seletores ---------- */
-    $("mes").innerHTML = DATA.meses.map((m, i) => `<option value="${i}">${m}</option>`).join("") + '<option value="all">Ano Todo</option>';
-    $("mes").value = String(DATA.mesPadrao);
+    /* ---------- Seletores de Ano e Mês ---------- */
+    function sincronizarSeletoresPeriodo(manterSelecao = true) {
+      const anoFiltroAtual = manterSelecao ? $("anoFiltro").value : String(DATA.anoPadrao);
+      const inpAnoAtual = manterSelecao ? $("inpAno").value : String(DATA.anoPadrao);
 
+      $("anoFiltro").innerHTML =
+        DATA.anos.map(a => `<option value="${a}">${a}</option>`).join("") +
+        '<option value="all">Todos os Anos</option>';
+      $("anoFiltro").value = DATA.anos.map(String).includes(anoFiltroAtual) || anoFiltroAtual === "all"
+        ? anoFiltroAtual
+        : String(DATA.anoPadrao);
+
+      $("inpAno").innerHTML = DATA.anos.map(a => `<option value="${a}">${a}</option>`).join("");
+      $("inpAno").value = DATA.anos.map(String).includes(inpAnoAtual)
+        ? inpAnoAtual
+        : String(DATA.anoPadrao);
+
+      if (!manterSelecao) {
+        $("mes").value = String(DATA.mesPadrao);
+        $("inpMes").value = String(DATA.mesPadrao);
+        $("inpData").value = sugerirDataParaPeriodo(Number($("inpAno").value), Number($("inpMes").value));
+      }
+    }
+
+    $("mes").innerHTML = DATA.meses.map((m, i) => `<option value="${i}">${m}</option>`).join("") + '<option value="all">Ano Todo</option>';
     $("inpMes").innerHTML = DATA.meses.map((m, i) => `<option value="${i}">${m}</option>`).join("");
-    $("inpMes").value = String(DATA.mesPadrao);
+    sincronizarSeletoresPeriodo(false);
 
     const formasSugeridasPadrao = ["PIX", "Débito", "Crédito", "Dinheiro", "Transferência", "Boleto"];
 
@@ -812,7 +863,15 @@
       }).join("");
     }
 
+    function obterLancamentosDoPeriodo() {
+      const anoSel = $("anoFiltro").value;
+      const mesSel = $("mes").value;
+      const porAno = anoSel === "all" ? DATA.lancamentos : DATA.lancamentos.filter(x => Number(x.ano) === Number(anoSel));
+      return mesSel === "all" ? porAno : porAno.filter(x => Number(x.mes) === Number(mesSel));
+    }
+
     function render() {
+      sincronizarSeletoresPeriodo(true);
       $("titulo").textContent = DATA.titulo;
       document.title = DATA.titulo;
       $("rodape").textContent = DATA.geradoEm;
@@ -822,11 +881,22 @@
 
       atualizarOpcoesFiltrosEDatalist();
 
-      const sel = $("mes").value;
-      const all = sel === "all";
-      $("badgePeriodo").textContent = all ? `Consolidado Anual · ${ANO_REF}` : `Referência · ${DATA.meses[+sel]}/${ANO_REF}`;
+      const anoSel = $("anoFiltro").value;
+      const mesSel = $("mes").value;
+      const anoAll = anoSel === "all";
+      const mesAll = mesSel === "all";
 
-      const L = all ? DATA.lancamentos : DATA.lancamentos.filter(x => x.mes === +sel);
+      if (anoAll && mesAll) {
+        $("badgePeriodo").textContent = "Consolidado · Todos os Anos";
+      } else if (anoAll) {
+        $("badgePeriodo").textContent = `${DATA.meses[+mesSel]} · Todos os Anos`;
+      } else if (mesAll) {
+        $("badgePeriodo").textContent = `Consolidado Anual · ${anoSel}`;
+      } else {
+        $("badgePeriodo").textContent = `Referência · ${DATA.meses[+mesSel]}/${anoSel}`;
+      }
+
+      const L = obterLancamentosDoPeriodo();
       const rec = L.filter(x => x.tipo === "Receita");
       const des = L.filter(x => x.tipo === "Despesa");
       const res = L.filter(x => x.tipo === "Reserva");
@@ -854,8 +924,8 @@
         </div>
       `).join("");
 
-      const orc = all ? null : DATA.orcamento;
-      $("orcNota").textContent = orc ? "Realizado / Planejado" : "Consolidado anual";
+      const orc = (!anoAll && !mesAll) ? DATA.orcamento : null;
+      $("orcNota").textContent = orc ? "Realizado / Planejado" : "Consolidado do recorte";
       $("catDes").innerHTML = barras(agrupa(des, "categoria"), "var(--des)", orc);
       $("catRec").innerHTML = barras(agrupa(rec, "categoria"), "var(--rec)", null);
 
@@ -915,25 +985,41 @@
     }
 
     function evolucao() {
-      const r = DATA.meses.map((_, i) => soma(DATA.lancamentos.filter(x => x.mes === i && x.tipo === "Receita")));
-      const d = DATA.meses.map((_, i) => soma(DATA.lancamentos.filter(x => x.mes === i && x.tipo === "Despesa")));
-      const max = Math.max(...r, ...d, 1);
-      $("evo").innerHTML = DATA.meses.map((m, i) => `
-        <div class="col">
-          <div class="pair">
-            <div class="b" title="${m} — Receitas: ${brl.format(r[i])}" style="height:${(r[i] / max) * 100}%;background:var(--rec)"></div>
-            <div class="b" title="${m} — Despesas: ${brl.format(d[i])}" style="height:${(d[i] / max) * 100}%;background:var(--des)"></div>
+      const anoSel = $("anoFiltro").value;
+      if (anoSel === "all") {
+        $("tituloEvolucao").textContent = "Evolução Anual · Todos os Anos";
+        const r = DATA.anos.map(a => soma(DATA.lancamentos.filter(x => Number(x.ano) === Number(a) && x.tipo === "Receita")));
+        const d = DATA.anos.map(a => soma(DATA.lancamentos.filter(x => Number(x.ano) === Number(a) && x.tipo === "Despesa")));
+        const max = Math.max(...r, ...d, 1);
+        $("evo").innerHTML = DATA.anos.map((a, i) => `
+          <div class="col">
+            <div class="pair">
+              <div class="b" title="${a} — Receitas: ${brl.format(r[i])}" style="height:${(r[i] / max) * 100}%;background:var(--rec)"></div>
+              <div class="b" title="${a} — Despesas: ${brl.format(d[i])}" style="height:${(d[i] / max) * 100}%;background:var(--des)"></div>
+            </div>
+            <small>${a}</small>
           </div>
-          <small>${m.slice(0, 3)}</small>
-        </div>
-      `).join("");
+        `).join("");
+      } else {
+        const anoNum = Number(anoSel);
+        $("tituloEvolucao").textContent = `Evolução Mensal · ${anoNum}`;
+        const r = DATA.meses.map((_, i) => soma(DATA.lancamentos.filter(x => Number(x.ano) === anoNum && x.mes === i && x.tipo === "Receita")));
+        const d = DATA.meses.map((_, i) => soma(DATA.lancamentos.filter(x => Number(x.ano) === anoNum && x.mes === i && x.tipo === "Despesa")));
+        const max = Math.max(...r, ...d, 1);
+        $("evo").innerHTML = DATA.meses.map((m, i) => `
+          <div class="col">
+            <div class="pair">
+              <div class="b" title="${m}/${anoNum} — Receitas: ${brl.format(r[i])}" style="height:${(r[i] / max) * 100}%;background:var(--rec)"></div>
+              <div class="b" title="${m}/${anoNum} — Despesas: ${brl.format(d[i])}" style="height:${(d[i] / max) * 100}%;background:var(--des)"></div>
+            </div>
+            <small>${m.slice(0, 3)}</small>
+          </div>
+        `).join("");
+      }
     }
 
     function filtraTabela(base) {
-      if (!base) {
-        const s = $("mes").value;
-        base = s === "all" ? DATA.lancamentos : DATA.lancamentos.filter(x => x.mes === +s);
-      }
+      if (!base) base = obterLancamentosDoPeriodo();
       const q = $("busca").value.trim().toLowerCase();
       const t = $("ftipo").value;
       const c = $("fcat").value;
@@ -943,7 +1029,7 @@
         (!t || x.tipo === t) &&
         (!c || x.categoria === c) &&
         (!fm || x.forma === fm) &&
-        (!q || [x.data, x.descricao, x.categoria, x.conta, x.forma, x.obs].join(" ").toLowerCase().includes(q))
+        (!q || [x.ano, x.data, x.descricao, x.categoria, x.conta, x.forma, x.obs].join(" ").toLowerCase().includes(q))
       );
 
       lancamentosFiltradosAtuais = rows;
@@ -952,6 +1038,7 @@
       $("tbody").innerHTML = rows.map(x => `
         <tr>
           <td>${esc(x.data || "—")}</td>
+          <td><strong>${esc(x.ano || "—")}</strong></td>
           <td><span class="pill-tipo t-${esc(x.tipo)}">${esc(x.tipo)}</span></td>
           <td><strong>${esc(x.categoria)}</strong></td>
           <td>${esc(x.descricao || "—")}</td>
@@ -969,7 +1056,7 @@
       const somaBruta = soma(rows);
       $("tfoot").innerHTML = rows.length
         ? `<tr>
-            <td colspan="7">TOTAL DOS LANÇAMENTOS EXIBIDOS (${rows.length}) · <span class="sub-nota">Saldo líquido filtrado: ${brl.format(totalFiltrado)}</span></td>
+            <td colspan="8">TOTAL DOS LANÇAMENTOS EXIBIDOS (${rows.length}) · <span class="sub-nota">Saldo líquido filtrado: ${brl.format(totalFiltrado)}</span></td>
             <td class="num">${brl.format(somaBruta)}</td>
             <td class="col-acao"></td>
           </tr>`
@@ -979,6 +1066,54 @@
     }
 
     /* ---------- Eventos da Aplicação ---------- */
+    $("btnNovoAno").addEventListener("click", async () => {
+      const ultimoAno = DATA.anos[DATA.anos.length - 1] || 2028;
+      const sugestao = String(ultimoAno + 1);
+      const entrada = prompt("Digite o ano que deseja adicionar (ex.: 2029):", sugestao);
+      if (entrada === null) return;
+      const anoNum = parseInt(String(entrada).trim(), 10);
+      if (!Number.isFinite(anoNum) || anoNum < 2000 || anoNum > 2199) {
+        alert("Informe um ano válido entre 2000 e 2199.");
+        return;
+      }
+      if (!DATA.anos.includes(anoNum)) {
+        DATA.anos = [...DATA.anos, anoNum].sort((a, b) => a - b);
+      }
+      $("anoFiltro").value = String(anoNum);
+      $("inpAno").value = String(anoNum);
+      const mesAtualIdx = $("mes").value === "all" ? 0 : Number($("mes").value);
+      $("inpData").value = sugerirDataParaPeriodo(anoNum, mesAtualIdx);
+      render();
+      await salvarNaNuvem();
+    });
+
+    $("anoFiltro").addEventListener("change", () => {
+      const val = $("anoFiltro").value;
+      if (val !== "all") {
+        $("inpAno").value = val;
+        const mIdx = $("mes").value === "all" ? 0 : Number($("mes").value);
+        $("inpData").value = sugerirDataParaPeriodo(Number(val), mIdx);
+      }
+      render();
+    });
+
+    $("mes").addEventListener("change", () => {
+      const val = $("mes").value;
+      if (val !== "all") {
+        $("inpMes").value = val;
+        $("inpData").value = sugerirDataParaPeriodo(Number($("inpAno").value), Number(val));
+      }
+      render();
+    });
+
+    $("inpAno").addEventListener("change", () => {
+      $("inpData").value = sugerirDataParaPeriodo(Number($("inpAno").value), Number($("inpMes").value));
+    });
+
+    $("inpMes").addEventListener("change", () => {
+      $("inpData").value = sugerirDataParaPeriodo(Number($("inpAno").value), Number($("inpMes").value));
+    });
+
     $("formLancamento").addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const valorNum = parseFloat($("inpValor").value);
@@ -987,11 +1122,19 @@
         return;
       }
 
+      const anoNum = parseInt($("inpAno").value, 10) || DATA.anoPadrao;
       const mesIdx = parseInt($("inpMes").value, 10);
+      const mesValido = Number.isFinite(mesIdx) ? mesIdx : 0;
+
+      if (!DATA.anos.includes(anoNum)) {
+        DATA.anos = [...DATA.anos, anoNum].sort((a, b) => a - b);
+      }
+
       DATA.lancamentos.push({
         id: "lanc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        mes: Number.isFinite(mesIdx) ? mesIdx : 0,
-        data: $("inpData").value.trim(),
+        ano: anoNum,
+        mes: mesValido,
+        data: $("inpData").value.trim() || sugerirDataParaPeriodo(anoNum, mesValido),
         tipo: $("inpTipo").value,
         categoria: $("inpCategoria").value.trim() || "Sem categoria",
         descricao: $("inpDescricao").value.trim(),
@@ -1002,7 +1145,8 @@
         obs: $("inpObs").value.trim()
       });
 
-      $("mes").value = String(mesIdx);
+      $("anoFiltro").value = String(anoNum);
+      $("mes").value = String(mesValido);
       $("inpValor").value = "";
       $("inpDescricao").value = "";
       $("inpObs").value = "";
@@ -1062,12 +1206,6 @@
       }
     });
 
-    $("mes").addEventListener("change", () => {
-      const val = $("mes").value;
-      if (val !== "all") $("inpMes").value = val;
-      render();
-    });
-
     $("busca").addEventListener("input", () => filtraTabela());
     $("ftipo").addEventListener("change", () => filtraTabela());
     $("fcat").addEventListener("change", () => filtraTabela());
@@ -1081,29 +1219,20 @@
       filtraTabela();
     });
 
-    $("btnResetBase").addEventListener("click", async () => {
-      if (confirm(`Deseja restaurar os dados base iniciais de ${ANO_REF} na sua conta?`)) {
-        DATA = clonarBase();
-        $("mes").value = String(DATA.mesPadrao);
-        $("inpMes").value = String(DATA.mesPadrao);
-        render();
-        await salvarNaNuvem();
-      }
-    });
-
     $("btnBackup").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(DATA, null, 2)], { type: "application/json;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `backup-organizacao-financeira-${ANO_REF}.json`;
+      a.download = "backup-organizacao-financeira-multiano.json";
       a.click();
       URL.revokeObjectURL(url);
     });
 
     $("btnExportar").addEventListener("click", () => {
-      const cabecalho = ["Mês", "Data", "Tipo", "Categoria", "Descrição", "Forma de Pagamento", "Essencial", "Conta/Cartão", "Observações", "Valor (R$)"];
+      const cabecalho = ["Ano", "Mês", "Data", "Tipo", "Categoria", "Descrição", "Forma de Pagamento", "Essencial", "Conta/Cartão", "Observações", "Valor (R$)"];
       const linhasCsv = lancamentosFiltradosAtuais.map(x => [
+        x.ano || "",
         DATA.meses[x.mes] || "",
         x.data, x.tipo, x.categoria, x.descricao, x.forma, x.essencial, x.conta, x.obs,
         x.valor.toFixed(2).replace(".", ",")
@@ -1114,7 +1243,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `controle-financeiro-pessoal-${ANO_REF}.csv`;
+      a.download = "controle-financeiro-pessoal-multiano.csv";
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -1144,6 +1273,27 @@
       await signOut(auth);
     });
 
+    function tentarMigrarLocal() {
+      try {
+        const atual = localStorage.getItem(LOCAL_BACKUP_KEY);
+        if (atual) return normalizarDados(JSON.parse(atual));
+      } catch (e) {}
+
+      let combinados = [];
+      for (const chave of LEGACY_KEYS) {
+        try {
+          const raw = localStorage.getItem(chave);
+          if (!raw) continue;
+          const obj = JSON.parse(raw);
+          const anoFallback = obj.ano || (chave.includes("2026") ? 2026 : 2027);
+          if (Array.isArray(obj.lancamentos)) {
+            combinados.push(...obj.lancamentos.map(item => ({ ...item, ano: extrairAnoLancamento(item, anoFallback) })));
+          }
+        } catch (e) {}
+      }
+      return normalizarDados({ lancamentos: combinados });
+    }
+
     onAuthStateChanged(auth, async (user) => {
       if (unsubscribeDoc) {
         unsubscribeDoc();
@@ -1161,20 +1311,17 @@
       $("telaLogin").hidden = true;
       $("appMain").hidden = false;
 
-      const docRef = doc(db, "financas_2027", user.uid);
+      const docRef = doc(db, "financas_multiano", user.uid);
       const snapInicial = await getDoc(docRef);
 
       if (!snapInicial.exists()) {
-        let dadosMigracao = clonarBase();
-        try {
-          const localRaw = localStorage.getItem(LOCAL_BACKUP_KEY);
-          if (localRaw) dadosMigracao = normalizarDados(JSON.parse(localRaw));
-        } catch (e) {}
-        DATA = dadosMigracao;
+        DATA = tentarMigrarLocal();
+        sincronizarSeletoresPeriodo(false);
         render();
         await salvarNaNuvem();
       } else {
         DATA = normalizarDados(snapInicial.data());
+        sincronizarSeletoresPeriodo(false);
         render();
       }
 
