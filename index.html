@@ -96,24 +96,10 @@
       box-shadow: var(--sombra);
     }
 
-    .login-card h1 {
-      margin: 0 0 6px;
-      font-size: 1.3rem;
-      font-weight: 700;
-    }
+    .login-card h1 { margin: 0 0 6px; font-size: 1.3rem; font-weight: 700; }
+    .login-card p { margin: 0 0 18px; font-size: 0.86rem; color: var(--subtexto); }
 
-    .login-card p {
-      margin: 0 0 18px;
-      font-size: 0.86rem;
-      color: var(--subtexto);
-    }
-
-    .login-fields {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
+    .login-fields { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
 
     .login-erro {
       font-size: 0.82rem;
@@ -584,6 +570,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-analytics.js";
     import {
       getAuth,
       signInWithEmailAndPassword,
@@ -598,17 +585,18 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-    // SUBSTITUA PELOS DADOS DO SEU PROJETO NO CONSOLE DO FIREBASE
     const firebaseConfig = {
-      apiKey: "SUA_API_KEY",
-      authDomain: "SEU_PROJETO.firebaseapp.com",
-      projectId: "SEU_PROJETO",
-      storageBucket: "SEU_PROJETO.firebasestorage.app",
-      messagingSenderId: "SEU_SENDER_ID",
-      appId: "SEU_APP_ID"
+      apiKey: "AIzaSyCjajsTdSXcDHkk7ARt38mShzALFqouL0c",
+      authDomain: "financas-2027-49505.firebaseapp.com",
+      projectId: "financas-2027-49505",
+      storageBucket: "financas-2027-49505.firebasestorage.app",
+      messagingSenderId: "664371453258",
+      appId: "1:664371453258:web:f0910aa6334d2f68f2f5b3",
+      measurementId: "G-KV3KVJGXTD"
     };
 
     const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (e) {}
     const auth = getAuth(app);
     const db = getFirestore(app);
 
