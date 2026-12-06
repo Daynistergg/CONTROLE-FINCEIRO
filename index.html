@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Organização Financeira Pessoal</title>
-  <meta name="description" content="Painel interativo de controle financeiro pessoal com lançamentos diretos no navegador." />
+  <title>Organização Financeira Pessoal | 2027</title>
+  <meta name="description" content="Painel interativo de controle financeiro pessoal 2027 com lançamentos diretos no navegador." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -713,8 +713,8 @@
   <div class="container">
     <header>
       <div>
-        <span class="badge-ano" id="badgePeriodo">Controle Financeiro · 2026</span>
-        <h1 id="titulo">Organização Financeira Pessoal</h1>
+        <span class="badge-ano" id="badgePeriodo">Controle Financeiro · 2027</span>
+        <h1 id="titulo">Organização Financeira Pessoal | 2027</h1>
         <p id="subtitulo">Painel interativo com salvamento direto no navegador</p>
       </div>
 
@@ -733,7 +733,7 @@
           <button type="button" class="btn btn-ghost" id="btnTema">Modo Escuro</button>
           <button type="button" class="btn btn-ghost" id="btnBackup">Backup JSON</button>
           <button type="button" class="btn btn-ghost" id="btnExportar">Exportar CSV</button>
-          <button type="button" class="btn btn-ghost" id="btnResetBase" title="Restaurar dados iniciais da planilha">Restaurar Base</button>
+          <button type="button" class="btn btn-ghost" id="btnResetBase" title="Restaurar dados iniciais de 2027">Restaurar Base</button>
           <button type="button" class="btn btn-primario" onclick="window.print()">Imprimir / PDF</button>
         </div>
       </div>
@@ -757,7 +757,7 @@
 
         <div class="field">
           <label for="inpData">Data</label>
-          <input type="text" id="inpData" placeholder="Ex.: 06/12/2026" />
+          <input type="text" id="inpData" placeholder="Ex.: 15/01/2027" />
         </div>
 
         <div class="field">
@@ -852,7 +852,7 @@
     <!-- EVOLUÇÃO NO ANO -->
     <section class="card">
       <h2>
-        <span>Evolução Mensal no Ano</span>
+        <span>Evolução Mensal no Ano · 2027</span>
         <span class="sub-nota">
           <strong class="val-rec">■</strong> Receitas &nbsp;·&nbsp;
           <strong class="val-des">■</strong> Despesas
@@ -922,19 +922,21 @@
     </section>
 
     <p class="nota-rodape">
-      Dados salvos automaticamente no navegador em <b id="rodape"></b>.
+      Dados de 2027 salvos automaticamente no navegador em <b id="rodape"></b>.
       Use <b>Backup JSON</b> para salvar uma cópia segura ou <b>Exportar CSV</b> para abrir no Excel.
     </p>
   </div>
 
   <script>
     (function () {
-      const STORAGE_KEY = "organizacao_financeira_pessoal_2026_v1";
+      const ANO_REF = 2027;
+      const STORAGE_KEY = "organizacao_financeira_pessoal_2027_v1";
 
       const DADOS_BASE = {
-        titulo: "Organização Financeira Pessoal | 2026",
+        ano: ANO_REF,
+        titulo: `Organização Financeira Pessoal | ${ANO_REF}`,
         meses: ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"],
-        mesPadrao: 11,
+        mesPadrao: 0,
         orcamento: {
           "Moradia": 0.0,
           "Luz": 0.0,
@@ -956,7 +958,7 @@
           { id: "m_investimentos", nome: "Investimentos", tipo: "Investimento", objetivo: 10000.0, guardado: 0.0, bloqueada: true }
         ],
         lancamentos: [],
-        geradoEm: "06/12/2026"
+        geradoEm: `01/01/${ANO_REF}`
       };
 
       function ehMetaFixa(meta) {
@@ -985,6 +987,8 @@
               return {
                 ...clonarBase(),
                 ...parsed,
+                ano: ANO_REF,
+                titulo: DADOS_BASE.titulo,
                 meses: DADOS_BASE.meses,
                 lancamentos: parsed.lancamentos.map((x, i) => ({
                   id: x.id || ("lanc_" + i + "_" + Math.random().toString(36).slice(2, 7)),
@@ -1036,7 +1040,7 @@
         } catch (e) {
           $("statusSalvo").textContent = "Erro ao salvar local";
         }
-        $("subtitulo").textContent = `Painel interativo com salvamento direto · Atualizado em ${DATA.geradoEm}`;
+        $("subtitulo").textContent = `Painel interativo ${ANO_REF} com salvamento direto · Atualizado em ${DATA.geradoEm}`;
         $("rodape").textContent = DATA.geradoEm;
       }
 
@@ -1076,7 +1080,7 @@
 
       /* ---------- Inicialização de Cabeçalho e Seletores ---------- */
       $("titulo").textContent = DATA.titulo;
-      $("subtitulo").textContent = `Painel interativo com salvamento direto · Atualizado em ${DATA.geradoEm}`;
+      $("subtitulo").textContent = `Painel interativo ${ANO_REF} com salvamento direto · Atualizado em ${DATA.geradoEm}`;
       $("rodape").textContent = DATA.geradoEm;
       document.title = DATA.titulo;
 
@@ -1151,7 +1155,7 @@
 
         const sel = $("mes").value;
         const all = sel === "all";
-        $("badgePeriodo").textContent = all ? "Consolidado Anual · 2026" : `Referência · ${DATA.meses[+sel]}/2026`;
+        $("badgePeriodo").textContent = all ? `Consolidado Anual · ${ANO_REF}` : `Referência · ${DATA.meses[+sel]}/${ANO_REF}`;
 
         const L = all ? DATA.lancamentos : DATA.lancamentos.filter(x => x.mes === +sel);
         const rec = L.filter(x => x.tipo === "Receita");
@@ -1422,7 +1426,7 @@
       });
 
       $("btnResetBase").addEventListener("click", () => {
-        if (confirm("Deseja restaurar os dados base iniciais e apagar alterações salvas neste navegador?")) {
+        if (confirm(`Deseja restaurar os dados base iniciais de ${ANO_REF} e apagar alterações salvas neste navegador?`)) {
           localStorage.removeItem(STORAGE_KEY);
           DATA = clonarBase();
           $("mes").value = String(DATA.mesPadrao);
@@ -1436,7 +1440,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "backup-organizacao-financeira-2026.json";
+        a.download = `backup-organizacao-financeira-${ANO_REF}.json`;
         a.click();
         URL.revokeObjectURL(url);
       });
@@ -1461,7 +1465,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "controle-financeiro-pessoal.csv";
+        a.download = `controle-financeiro-pessoal-${ANO_REF}.csv`;
         a.click();
         URL.revokeObjectURL(url);
       });
