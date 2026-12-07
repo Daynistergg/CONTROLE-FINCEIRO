@@ -292,7 +292,7 @@
     input:focus, select:focus { outline: none; border-color: var(--primaria); box-shadow: 0 0 0 3px var(--primaria-suave); }
 
     .table-scroll { overflow-x: auto; border: 1px solid var(--borda); border-radius: 10px; }
-    table.fin { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 960px; }
+    table.fin { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 1080px; }
     table.fin th {
       text-align: left;
       font-size: 0.72rem;
@@ -308,6 +308,7 @@
     table.fin th.num, table.fin td.num { text-align: right; }
     table.fin th.center, table.fin td.center { text-align: center; }
     table.fin td { padding: 10px 12px; border-bottom: 1px solid var(--borda); vertical-align: middle; }
+    table.fin td.obs-col { max-width: 220px; color: var(--subtexto); word-break: break-word; }
     table.fin tbody tr:last-child td { border-bottom: none; }
     table.fin tbody tr:hover { background: var(--primaria-suave); }
     table.fin tfoot td { background: var(--fundo); font-weight: 700; padding: 11px 12px; border-top: 2px solid var(--borda); }
@@ -558,6 +559,7 @@
               <th>Pagamento</th>
               <th>Essencial?</th>
               <th>Conta / Cartão</th>
+              <th>Observações</th>
               <th class="num" style="width: 135px;">Valor (R$)</th>
               <th class="center col-acao" style="width: 56px;">Ação</th>
             </tr>
@@ -614,7 +616,7 @@
       meses: ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"],
       anos: [2026, 2027, 2028],
       anoPadrao: 2026,
-      mesPadrao: 11, // Dezembro
+      mesPadrao: 11,
       orcamento: {
         "Moradia": 0.0, "Luz": 0.0, "Água": 0.0, "Gás": 0.0, "Internet": 0.0,
         "Alimentação": 0.0, "Transporte": 0.0, "Saúde": 0.0, "Educação": 0.0,
@@ -1057,6 +1059,7 @@
           <td>${esc(x.forma)}</td>
           <td>${x.essencial ? `<span class="pill-ess">${esc(x.essencial)}</span>` : "—"}</td>
           <td>${esc(x.conta || "—")}</td>
+          <td class="obs-col">${esc(x.obs || "—")}</td>
           <td class="num"><strong>${brl.format(x.valor)}</strong></td>
           <td class="center col-acao">
             <button type="button" class="btn-del" data-del-lanc="${esc(x.id)}" title="Excluir lançamento">✕</button>
@@ -1068,7 +1071,7 @@
       const somaBruta = soma(rows);
       $("tfoot").innerHTML = rows.length
         ? `<tr>
-            <td colspan="8">TOTAL DOS LANÇAMENTOS EXIBIDOS (${rows.length}) · <span class="sub-nota">Saldo líquido filtrado: ${brl.format(totalFiltrado)}</span></td>
+            <td colspan="9">TOTAL DOS LANÇAMENTOS EXIBIDOS (${rows.length}) · <span class="sub-nota">Saldo líquido filtrado: ${brl.format(totalFiltrado)}</span></td>
             <td class="num">${brl.format(somaBruta)}</td>
             <td class="col-acao"></td>
           </tr>`
