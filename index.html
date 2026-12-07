@@ -60,6 +60,7 @@
     body.dark[data-accent="rosa"] { --primaria: #f43f5e; --primaria-hover: #fb7185; --primaria-suave: rgba(244, 63, 94, 0.16); --primaria-borda: rgba(244, 63, 94, 0.35); }
 
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html { scroll-behavior: smooth; }
 
     body {
@@ -717,6 +718,17 @@
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const soma = (arr, f = x => x.valor) => arr.reduce((a, x) => a + f(x), 0);
 
+    function alternarTelas(autenticado) {
+      $("telaLogin").hidden = autenticado;
+      $("telaLogin").style.display = autenticado ? "none" : "flex";
+      $("appMain").hidden = !autenticado;
+      $("appMain").style.display = autenticado ? "block" : "none";
+      if (autenticado) {
+        $("loginSenha").value = "";
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+    }
+
     function agoraFormatado() {
       const d = new Date();
       const p = n => String(n).padStart(2, "0");
@@ -1255,7 +1267,11 @@
       $("btnEntrar").disabled = true;
       $("btnEntrar").textContent = "Entrando...";
       try {
-        await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginSenha").value);
+        const cred = await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginSenha").value);
+        if (cred && cred.user) {
+          usuarioAtual = cred.user;
+          alternarTelas(true);
+        }
       } catch (err) {
         $("loginErro").textContent = "E-mail ou senha inválidos. Verifique seu cadastro no Firebase Authentication.";
         $("loginErro").hidden = false;
@@ -1271,6 +1287,7 @@
         unsubscribeDoc = null;
       }
       await signOut(auth);
+      alternarTelas(false);
     });
 
     function tentarMigrarLocal() {
@@ -1302,14 +1319,12 @@
 
       if (!user) {
         usuarioAtual = null;
-        $("appMain").hidden = true;
-        $("telaLogin").hidden = false;
+        alternarTelas(false);
         return;
       }
 
       usuarioAtual = user;
-      $("telaLogin").hidden = true;
-      $("appMain").hidden = false;
+      alternarTelas(true);
 
       const docRef = doc(db, "financas_multiano", user.uid);
       const snapInicial = await getDoc(docRef);
