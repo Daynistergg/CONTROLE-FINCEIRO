@@ -1918,6 +1918,31 @@
         render();
       });
     });
+    async function alternarPagoLancamento(id) {
+  const lista = Array.isArray(window.lancamentos)
+    ? window.lancamentos
+    : Array.isArray(window.lancamentosFiltradosAtuais)
+      ? window.lancamentosFiltradosAtuais
+      : [];
+
+  const alvo = lista.find(item => String(item.id) === String(id));
+  if (!alvo) return;
+
+  alvo.pago = !alvo.pago;
+  alvo.pagoEm = alvo.pago ? new Date().toISOString().slice(0, 10) : null;
+
+  if (typeof salvarLancamentos === "function") {
+    await salvarLancamentos(lista);
+  } else if (typeof salvarDados === "function") {
+    await salvarDados();
+  }
+
+  if (typeof renderTabelaLancamentos === "function") {
+    renderTabelaLancamentos();
+  } else if (typeof render === "function") {
+    render();
+  }
+}
   </script>
 </body>
 </html>
