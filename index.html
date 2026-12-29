@@ -420,6 +420,59 @@
   .linha-paga .desc-lancamento { text-decoration: line-through; opacity: 0.72; }
   .badge-pago { margin-left: 6px; padding: 2px 6px; font-size: 11px; border-radius: 999px; background: rgba(16, 185, 129, 0.18); color: #34d399; }
     }
+    .col-acao {
+  white-space: nowrap;
+  width: 1%;
+}
+
+.acoes-cell {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+}
+
+.btn-pago {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  border-radius: 6px !important;
+  border: 1px solid rgba(16, 185, 129, 0.45) !important;
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #34d399 !important;
+  cursor: pointer;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+}
+
+.btn-pago:hover {
+  background: rgba(16, 185, 129, 0.25) !important;
+}
+
+.btn-pago.is-pago {
+  border-color: rgba(148, 163, 184, 0.35) !important;
+  background: rgba(148, 163, 184, 0.12) !important;
+  color: #cbd5e1 !important;
+}
+
+.linha-paga .desc-lancamento {
+  text-decoration: line-through;
+  opacity: 0.72;
+}
+
+.badge-pago {
+  margin-left: 6px;
+  padding: 2px 6px;
+  font-size: 11px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
   </style>
 </head>
 <body data-accent="teal">
