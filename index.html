@@ -8,48 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  .acoes-cell {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  justify-content: flex-end;
-}
-
-.btn-pago {
-  padding: 4px 8px;
-  font-size: 12px;
-  border-radius: 6px;
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  background: rgba(16, 185, 129, 0.14);
-  color: #34d399;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.btn-pago:hover {
-  background: rgba(16, 185, 129, 0.25);
-}
-
-.btn-pago.is-pago {
-  border-color: rgba(148, 163, 184, 0.35);
-  background: rgba(148, 163, 184, 0.12);
-  color: #cbd5e1;
-}
-
-.linha-paga .desc-lancamento {
-  text-decoration: line-through;
-  opacity: 0.72;
-}
-
-.badge-pago {
-  margin-left: 6px;
-  padding: 2px 6px;
-  font-size: 11px;
-  border-radius: 999px;
-  background: rgba(16, 185, 129, 0.18);
-  color: #34d399;
-}
-  <style>
+   <style>
     :root {
       --primaria: #0d9488;
       --primaria-hover: #0f766e;
@@ -453,6 +412,12 @@
       .controles-topo, .abas-nav, .filtros-grid, .card-novo-lancamento, .col-acao, .btn-del, .meta-acoes { display: none !important; }
       .card, .kpi-card, header { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
       .table-scroll { border: none; }
+      .acoes-cell { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+  .btn-pago { padding: 4px 8px; font-size: 12px; border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.14); color: #34d399; cursor: pointer; white-space: nowrap; }
+  .btn-pago:hover { background: rgba(16, 185, 129, 0.25); }
+  .btn-pago.is-pago { border-color: rgba(148, 163, 184, 0.35); background: rgba(148, 163, 184, 0.12); color: #cbd5e1; }
+  .linha-paga .desc-lancamento { text-decoration: line-through; opacity: 0.72; }
+  .badge-pago { margin-left: 6px; padding: 2px 6px; font-size: 11px; border-radius: 999px; background: rgba(16, 185, 129, 0.18); color: #34d399; }
     }
   </style>
 </head>
