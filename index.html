@@ -1943,7 +1943,7 @@
       });
     });
 
-    async function alternarPagoLancamento(id) {
+   async function alternarPagoLancamento(id) {
       const base = window.DATA || (typeof DATA !== "undefined" ? DATA : null);
       const lista = Array.isArray(base?.lancamentos)
         ? base.lancamentos
@@ -1951,20 +1951,33 @@
           ? window.lancamentos
           : [];
 
-      const alvo = lista.find(item => String(item.id) === String(id));
-      if (!alvo) return;
+      const alvo = lista.find(item => String(item?.id ?? "") === String(id));
+      if (!alvo) {
+        alert("Não encontrei o lançamento (id: " + id + ").");
+        return;
+      }
 
-      alvo.pago = !alvo.pago;
+      const estadoAnterior = Boolean(alvo.pago);
+      const dataAnterior = alvo.pagoEm ?? null;
+
+      alvo.pago = !estadoAnterior;
       alvo.pagoEm = alvo.pago ? new Date().toISOString().slice(0, 10) : null;
 
-      if (typeof salvarLancamentos === "function") {
-        await salvarLancamentos(lista);
-      } else if (typeof salvarNaNuvem === "function") {
-        await salvarNaNuvem();
-      } else if (typeof salvarDados === "function") {
-        await salvarDados();
-      } else if (typeof salvar === "function") {
-        await salvar();
+      try {
+        if (typeof salvarLancamentos === "function") {
+          await salvarLancamentos(lista);
+        } else if (typeof salvarNaNuvem === "function") {
+          await salvarNaNuvem();
+        } else if (typeof salvarDados === "function") {
+          await salvarDados();
+        } else if (typeof salvar === "function") {
+          await salvar();
+        }
+      } catch (err) {
+        alvo.pago = estadoAnterior;
+        alvo.pagoEm = dataAnterior;
+        alert("Erro ao salvar na nuvem: " + (err?.message || err));
+        return;
       }
 
       if (typeof renderTabelaLancamentos === "function") {
@@ -1979,19 +1992,28 @@
     window.excluirLancamento = async function (id) {
       const base = window.DATA || (typeof DATA !== "undefined" ? DATA : null);
       const lista = Array.isArray(base?.lancamentos) ? base.lancamentos : [];
-      const idx = lista.findIndex(item => String(item.id) === String(id));
-      if (idx === -1) return;
+      const idx = lista.findIndex(item => String(item?.id ?? "") === String(id));
+      if (idx === -1) {
+        alert("Não encontrei o lançamento para excluir (id: " + id + ").");
+        return;
+      }
 
-      lista.splice(idx, 1);
+      const removido = lista.splice(idx, 1)[0];
 
-      if (typeof salvarLancamentos === "function") {
-        await salvarLancamentos(lista);
-      } else if (typeof salvarNaNuvem === "function") {
-        await salvarNaNuvem();
-      } else if (typeof salvarDados === "function") {
-        await salvarDados();
-      } else if (typeof salvar === "function") {
-        await salvar();
+      try {
+        if (typeof salvarLancamentos === "function") {
+          await salvarLancamentos(lista);
+        } else if (typeof salvarNaNuvem === "function") {
+          await salvarNaNuvem();
+        } else if (typeof salvarDados === "function") {
+          await salvarDados();
+        } else if (typeof salvar === "function") {
+          await salvar();
+        }
+      } catch (err) {
+        lista.splice(idx, 0, removido);
+        alert("Erro ao excluir na nuvem: " + (err?.message || err));
+        return;
       }
 
       if (typeof renderTabelaLancamentos === "function") {
