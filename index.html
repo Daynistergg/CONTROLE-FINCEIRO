@@ -1957,17 +1957,21 @@
 };
 
 window.alternarPagoLancamento = async function (id) {
-  const lista = Array.isArray(DATA?.lancamentos) ? DATA.lancamentos : [];
+  const lista = typeof DATA !== "undefined" && Array.isArray(DATA.lancamentos)
+    ? DATA.lancamentos
+    : [];
   const alvo = lista.find(item => String(item.id) === String(id));
   if (!alvo) return;
 
   alvo.pago = !alvo.pago;
   alvo.pagoEm = alvo.pago ? new Date().toISOString().slice(0, 10) : null;
 
-  if (typeof salvarDados === "function") await salvarDados();
+  if (typeof salvarLancamentos === "function") await salvarLancamentos(lista);
+  else if (typeof salvarDados === "function") await salvarDados();
   else if (typeof salvar === "function") await salvar();
 
-  if (typeof render === "function") render();
+  if (typeof renderTabelaLancamentos === "function") renderTabelaLancamentos();
+  else if (typeof render === "function") render();
 };
   </script>
 </body>
