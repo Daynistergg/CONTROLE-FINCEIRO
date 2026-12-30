@@ -957,14 +957,7 @@
       return fallbackAno;
     }
 
-    function normalizarDados(raw) {
-      const base = clonarBase();
-      if (!raw || typeof raw !== "object") return base;
-
-      const lancamentosBrutos = Array.isArray(raw.lancamentos) ? raw.lancamentos : [];
-      const fallbackAno = Number(raw.ano) || base.anoPadrao;
-
-      const lancamentos = lancamentosBrutos.map((x, i) => {
+    const lancamentos = lancamentosBrutos.map((x, i) => {
         const mesNum = Number(x.mes);
         return {
           id: x.id || ("lanc_" + i + "_" + Math.random().toString(36).slice(2, 7)),
@@ -978,7 +971,9 @@
           valor: Number(x.valor) || 0,
           essencial: x.essencial || "",
           conta: x.conta || "",
-          obs: x.obs || ""
+          obs: x.obs || "",
+          pago: Boolean(x.pago),
+          pagoEm: x.pagoEm || null
         };
       });
 
@@ -1094,6 +1089,7 @@
         $("statusNuvem").textContent = "Erro ao salvar";
       }
     }
+    window.salvarNaNuvem = salvarNaNuvem;
 
     /* ---------- Tema e Paleta ---------- */
     const body = document.body;
@@ -1241,6 +1237,7 @@
       if (usuarioAtual) {
         $("subtitulo").textContent = `${usuarioAtual.email} · Atualizado em ${DATA.geradoEm}`;
       }
+      window.render = render;
 
       const pat = calcularPatrimonioMetasInvestimentos();
       $("badgePatrimonioTab").textContent = brl.format(pat.patrimonioTotal);
