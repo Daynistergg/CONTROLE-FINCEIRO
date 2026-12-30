@@ -1583,20 +1583,20 @@
       <td>${esc(x.conta || "—")}</td>
       <td class="num"><strong>${brl.format(x.valor)}</strong></td>
       <td class="center col-acao">
-        <div class="acoes-cell">
-          ${ehDivida ? `
-            <button
-              type="button"
-              class="btn-pago ${estaPago ? "is-pago" : ""}"
-              onclick="alternarPagoLancamento('${esc(x.id)}')"
-              title="${estaPago ? "Marcar como pendente" : "Marcar como pago"}"
-            >
-              ${estaPago ? "Desfazer" : "Marcar pago"}
-            </button>
-          ` : ""}
-          <button type="button" class="btn-excluir" onclick="excluirLancamento('${esc(x.id)}')" title="Excluir">×</button>
-        </div>
-      </td>
+          <div class="acoes-cell">
+            ${x.tipo === "Despesa" ? `
+              <button
+                type="button"
+                class="btn-pago ${estaPago ? "is-pago" : ""}"
+                onclick="alternarPagoLancamento('${esc(x.id)}')"
+                title="${estaPago ? "Marcar como pendente" : "Marcar como pago"}"
+              >
+                ${estaPago ? "Desfazer" : "Marcar pago"}
+              </button>
+            ` : ""}
+            <button type="button" class="btn-del" onclick="excluirLancamento('${esc(x.id)}')" title="Excluir">&#215;</button>
+          </div>
+        </td>
     </tr>
   `;
 }).join("");
