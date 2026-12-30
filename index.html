@@ -394,17 +394,37 @@
     .pill-ess { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 600; background: var(--fundo); border: 1px solid var(--borda); color: var(--subtexto); }
 
     .btn-del {
-      background: transparent;
-      border: 1px solid var(--borda);
-      color: var(--subtexto);
-      border-radius: 7px;
-      padding: 4px 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-del:hover { color: #dc2626; border-color: #fca5a5; background: rgba(239, 68, 68, 0.08); }
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.55);
+  color: #cbd5e1;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
 
+.btn-del:hover {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fca5a5;
+}
+
+.btn-del:active {
+  transform: scale(0.95);
+}
+
+.btn-del:focus-visible {
+  outline: 2px solid rgba(248, 113, 113, 0.65);
+  outline-offset: 2px;
+}
     .empty { color: var(--subtexto); font-size: 0.86rem; padding: 14px 4px; text-align: center; }
     .nota-rodape { text-align: center; font-size: 0.78rem; color: var(--subtexto); line-height: 1.6; margin-top: 8px; padding: 0 12px; }
 
