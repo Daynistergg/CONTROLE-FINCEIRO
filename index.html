@@ -1923,11 +1923,13 @@
 
       if (!snapInicial.exists()) {
         DATA = tentarMigrarLocal();
+        window.DATA = DATA;
         sincronizarSeletoresPeriodo(false);
         render();
         await salvarNaNuvem();
       } else {
         DATA = normalizarDados(snapInicial.data());
+        window.DATA = DATA;
         sincronizarSeletoresPeriodo(false);
         render();
       }
@@ -1935,13 +1937,16 @@
       unsubscribeDoc = onSnapshot(docRef, (snap) => {
         if (!snap.exists()) return;
         DATA = normalizarDados(snap.data());
+        window.DATA = DATA;
         $("statusNuvem").textContent = "Sincronizado na nuvem";
         render();
       });
     });
+
     async function alternarPagoLancamento(id) {
-      const lista = typeof DATA !== "undefined" && Array.isArray(DATA.lancamentos)
-        ? DATA.lancamentos
+      const base = window.DATA || (typeof DATA !== "undefined" ? DATA : null);
+      const lista = Array.isArray(base?.lancamentos)
+        ? base.lancamentos
         : Array.isArray(window.lancamentos)
           ? window.lancamentos
           : [];
@@ -1972,9 +1977,8 @@
     window.alternarPagoLancamento = alternarPagoLancamento;
 
     window.excluirLancamento = async function (id) {
-      const lista = typeof DATA !== "undefined" && Array.isArray(DATA.lancamentos)
-        ? DATA.lancamentos
-        : [];
+      const base = window.DATA || (typeof DATA !== "undefined" ? DATA : null);
+      const lista = Array.isArray(base?.lancamentos) ? base.lancamentos : [];
       const idx = lista.findIndex(item => String(item.id) === String(id));
       if (idx === -1) return;
 
