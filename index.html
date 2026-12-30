@@ -1920,59 +1920,62 @@
       });
     });
     async function alternarPagoLancamento(id) {
-  const lista = Array.isArray(window.lancamentos)
-    ? window.lancamentos
-    : Array.isArray(window.lancamentosFiltradosAtuais)
-      ? window.lancamentosFiltradosAtuais
-      : [];
+      const lista = typeof DATA !== "undefined" && Array.isArray(DATA.lancamentos)
+        ? DATA.lancamentos
+        : Array.isArray(window.lancamentos)
+          ? window.lancamentos
+          : [];
 
-  const alvo = lista.find(item => String(item.id) === String(id));
-  if (!alvo) return;
+      const alvo = lista.find(item => String(item.id) === String(id));
+      if (!alvo) return;
 
-  alvo.pago = !alvo.pago;
-  alvo.pagoEm = alvo.pago ? new Date().toISOString().slice(0, 10) : null;
+      alvo.pago = !alvo.pago;
+      alvo.pagoEm = alvo.pago ? new Date().toISOString().slice(0, 10) : null;
 
-  if (typeof salvarLancamentos === "function") {
-    await salvarLancamentos(lista);
-  } else if (typeof salvarDados === "function") {
-    await salvarDados();
-  }
+      if (typeof salvarLancamentos === "function") {
+        await salvarLancamentos(lista);
+      } else if (typeof salvarNaNuvem === "function") {
+        await salvarNaNuvem();
+      } else if (typeof salvarDados === "function") {
+        await salvarDados();
+      } else if (typeof salvar === "function") {
+        await salvar();
+      }
 
-  if (typeof renderTabelaLancamentos === "function") {
-    renderTabelaLancamentos();
-  } else if (typeof render === "function") {
-    render();
-  }
-      window.excluirLancamento = async function (id) {
-  const lista = Array.isArray(DATA?.lancamentos) ? DATA.lancamentos : [];
-  const idx = lista.findIndex(item => String(item.id) === String(id));
-  if (idx === -1) return;
+      if (typeof renderTabelaLancamentos === "function") {
+        renderTabelaLancamentos();
+      } else if (typeof render === "function") {
+        render();
+      }
+    }
 
-  lista.splice(idx, 1);
+    window.alternarPagoLancamento = alternarPagoLancamento;
 
-  if (typeof salvarDados === "function") await salvarDados();
-  else if (typeof salvar === "function") await salvar();
+    window.excluirLancamento = async function (id) {
+      const lista = typeof DATA !== "undefined" && Array.isArray(DATA.lancamentos)
+        ? DATA.lancamentos
+        : [];
+      const idx = lista.findIndex(item => String(item.id) === String(id));
+      if (idx === -1) return;
 
-  if (typeof render === "function") render();
-};
+      lista.splice(idx, 1);
 
-window.alternarPagoLancamento = async function (id) {
-  const lista = typeof DATA !== "undefined" && Array.isArray(DATA.lancamentos)
-    ? DATA.lancamentos
-    : [];
-  const alvo = lista.find(item => String(item.id) === String(id));
-  if (!alvo) return;
+      if (typeof salvarLancamentos === "function") {
+        await salvarLancamentos(lista);
+      } else if (typeof salvarNaNuvem === "function") {
+        await salvarNaNuvem();
+      } else if (typeof salvarDados === "function") {
+        await salvarDados();
+      } else if (typeof salvar === "function") {
+        await salvar();
+      }
 
-  alvo.pago = !alvo.pago;
-  alvo.pagoEm = alvo.pago ? new Date().toISOString().slice(0, 10) : null;
-
-  if (typeof salvarLancamentos === "function") await salvarLancamentos(lista);
-  else if (typeof salvarDados === "function") await salvarDados();
-  else if (typeof salvar === "function") await salvar();
-
-  if (typeof renderTabelaLancamentos === "function") renderTabelaLancamentos();
-  else if (typeof render === "function") render();
-};
-</script>
+      if (typeof renderTabelaLancamentos === "function") {
+        renderTabelaLancamentos();
+      } else if (typeof render === "function") {
+        render();
+      }
+    };
+  </script>
 </body>
 </html>
