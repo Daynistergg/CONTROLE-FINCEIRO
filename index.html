@@ -1943,6 +1943,32 @@
   } else if (typeof render === "function") {
     render();
   }
+      window.excluirLancamento = async function (id) {
+  const lista = Array.isArray(DATA?.lancamentos) ? DATA.lancamentos : [];
+  const idx = lista.findIndex(item => String(item.id) === String(id));
+  if (idx === -1) return;
+
+  lista.splice(idx, 1);
+
+  if (typeof salvarDados === "function") await salvarDados();
+  else if (typeof salvar === "function") await salvar();
+
+  if (typeof render === "function") render();
+};
+
+window.alternarPagoLancamento = async function (id) {
+  const lista = Array.isArray(DATA?.lancamentos) ? DATA.lancamentos : [];
+  const alvo = lista.find(item => String(item.id) === String(id));
+  if (!alvo) return;
+
+  alvo.pago = !alvo.pago;
+  alvo.pagoEm = alvo.pago ? new Date().toISOString().slice(0, 10) : null;
+
+  if (typeof salvarDados === "function") await salvarDados();
+  else if (typeof salvar === "function") await salvar();
+
+  if (typeof render === "function") render();
+};
 }
   </script>
 </body>
