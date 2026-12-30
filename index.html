@@ -937,88 +937,95 @@
     };
 
     function ehMetaFixa(meta) {
-      if (!meta) return true;
-      if (meta.bloqueada === true) return true;
-      if (meta.id === "m_emergencia" || meta.id === "m_investimentos") return true;
-      const nomeLimpo = String(meta.nome || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      return nomeLimpo === "reserva de emergencia" || nomeLimpo === "investimentos" || nomeLimpo === "investimento";
-    }
+  if (!meta) return true;
+  if (meta.bloqueada === true) return true;
+  if (meta.id === "m_emergencia" || meta.id === "m_investimentos") return true;
+  const nomeLimpo = String(meta.nome || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return nomeLimpo === "reserva de emergencia" || nomeLimpo === "investimentos" || nomeLimpo === "investimento";
+}
 
-    function clonarBase() {
-      return JSON.parse(JSON.stringify(DADOS_BASE));
-    }
+function clonarBase() {
+  return JSON.parse(JSON.stringify(DADOS_BASE));
+}
 
-    function extrairAnoLancamento(x, fallbackAno) {
-      if (Number.isFinite(Number(x.ano)) && Number(x.ano) >= 2000 && Number(x.ano) <= 2199) {
-        return Number(x.ano);
-      }
-      const match = String(x.data || "").match(/\b(20\d{2})\b/);
-      if (match) return Number(match[1]);
-      return fallbackAno;
-    }
+function extrairAnoLancamento(x, fallbackAno) {
+  if (Number.isFinite(Number(x.ano)) && Number(x.ano) >= 2000 && Number(x.ano) <= 2199) {
+    return Number(x.ano);
+  }
+  const match = String(x.data || "").match(/\b(20\d{2})\b/);
+  if (match) return Number(match[1]);
+  return fallbackAno;
+}
 
-    const lancamentos = lancamentosBrutos.map((x, i) => {
-        const mesNum = Number(x.mes);
-        return {
-          id: x.id || ("lanc_" + i + "_" + Math.random().toString(36).slice(2, 7)),
-          ano: extrairAnoLancamento(x, fallbackAno),
-          mes: Number.isFinite(mesNum) && mesNum >= 0 && mesNum <= 11 ? mesNum : 0,
-          data: x.data || "",
-          tipo: x.tipo || "Despesa",
-          categoria: x.categoria || "Sem categoria",
-          descricao: x.descricao || "",
-          forma: x.forma || "Outro",
-          valor: Number(x.valor) || 0,
-          essencial: x.essencial || "",
-          conta: x.conta || "",
-          obs: x.obs || "",
-          pago: Boolean(x.pago),
-          pagoEm: x.pagoEm || null
-        };
-      });
+function normalizarDados(raw) {
+  const base = clonarBase();
+  if (!raw || typeof raw !== "object") return base;
 
-      const investimentos = Array.isArray(raw.investimentos)
-        ? raw.investimentos.map((inv, i) => ({
-            id: inv.id || ("inv_" + i + "_" + Math.random().toString(36).slice(2, 6)),
-            ativo: inv.ativo || "Ativo",
-            classe: inv.classe || "Renda Fixa",
-            instituicao: inv.instituicao || "",
-            valor: Number(inv.valor) || 0,
-            rent: inv.rent || ""
-          }))
-        : [];
+  const lancamentosBrutos = Array.isArray(raw.lancamentos) ? raw.lancamentos : [];
+  const fallbackAno = Number(raw.ano) || base.anoPadrao;
 
-      const anosSet = new Set([
-        ...base.anos,
-        ...(Array.isArray(raw.anos) ? raw.anos.map(Number).filter(n => Number.isFinite(n) && n >= 2000 && n <= 2199) : []),
-        ...lancamentos.map(x => x.ano).filter(n => Number.isFinite(n) && n >= 2000 && n <= 2199)
-      ]);
-      const anosOrdenados = [...anosSet].sort((a, b) => a - b);
+  const lancamentos = lancamentosBrutos.map((x, i) => {
+    const mesNum = Number(x.mes);
+    return {
+      id: x.id || ("lanc_" + i + "_" + Math.random().toString(36).slice(2, 7)),
+      ano: extrairAnoLancamento(x, fallbackAno),
+      mes: Number.isFinite(mesNum) && mesNum >= 0 && mesNum <= 11 ? mesNum : 0,
+      data: x.data || "",
+      tipo: x.tipo || "Despesa",
+      categoria: x.categoria || "Sem categoria",
+      descricao: x.descricao || "",
+      forma: x.forma || "Outro",
+      valor: Number(x.valor) || 0,
+      essencial: x.essencial || "",
+      conta: x.conta || "",
+      obs: x.obs || "",
+      pago: Boolean(x.pago),
+      pagoEm: x.pagoEm || null
+    };
+  });
 
-      return {
-        ...base,
-        ...raw,
-        titulo: DADOS_BASE.titulo,
-        meses: DADOS_BASE.meses,
-        anos: anosOrdenados,
-        lancamentos,
-        investimentos,
-        metas: Array.isArray(raw.metas)
-          ? raw.metas.map((m, i) => {
-              const metaObj = {
-                id: m.id || ("meta_" + i),
-                nome: m.nome || "Meta",
-                tipo: m.tipo || "",
-                objetivo: Number(m.objetivo) || 0,
-                guardado: Number(m.guardado) || 0,
-                bloqueada: Boolean(m.bloqueada)
-              };
-              if (ehMetaFixa(metaObj)) metaObj.bloqueada = true;
-              return metaObj;
-            })
-          : base.metas
-      };
-    }
+  const investimentos = Array.isArray(raw.investimentos)
+    ? raw.investimentos.map((inv, i) => ({
+        id: inv.id || ("inv_" + i + "_" + Math.random().toString(36).slice(2, 6)),
+        ativo: inv.ativo || "Ativo",
+        classe: inv.classe || "Renda Fixa",
+        instituicao: inv.instituicao || "",
+        valor: Number(inv.valor) || 0,
+        rent: inv.rent || ""
+      }))
+    : [];
+
+  const anosSet = new Set([
+    ...base.anos,
+    ...(Array.isArray(raw.anos) ? raw.anos.map(Number).filter(n => Number.isFinite(n) && n >= 2000 && n <= 2199) : []),
+    ...lancamentos.map(x => x.ano).filter(n => Number.isFinite(n) && n >= 2000 && n <= 2199)
+  ]);
+  const anosOrdenados = [...anosSet].sort((a, b) => a - b);
+
+  return {
+    ...base,
+    ...raw,
+    titulo: DADOS_BASE.titulo,
+    meses: DADOS_BASE.meses,
+    anos: anosOrdenados,
+    lancamentos,
+    investimentos,
+    metas: Array.isArray(raw.metas)
+      ? raw.metas.map((m, i) => {
+          const metaObj = {
+            id: m.id || ("meta_" + i),
+            nome: m.nome || "Meta",
+            tipo: m.tipo || "",
+            objetivo: Number(m.objetivo) || 0,
+            guardado: Number(m.guardado) || 0,
+            bloqueada: Boolean(m.bloqueada)
+          };
+          if (ehMetaFixa(metaObj)) metaObj.bloqueada = true;
+          return metaObj;
+        })
+      : base.metas
+  };
+}
 
     let DATA = clonarBase();
     let usuarioAtual = null;
